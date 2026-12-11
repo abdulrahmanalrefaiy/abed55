@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Interactive Demos — Abed Refaiy</title>
+  <style>
+:root {
+  --bg: #0b0f17;
+  --surface: #131a26;
+  --surface-2: #1a2333;
+  --border: #263248;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.brand { font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: -0.01em; }
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 4px 10px;
+  border-radius: 999px; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.28);
+}
+h1 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 1rem; max-width: 680px; margin-bottom: 26px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 9px;
+  background: var(--accent); color: #06121f; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; text-decoration: none; }
+.btn-ghost {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+}
+input, select, textarea {
+  width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 0.95rem; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.pill {
+  padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 0.85rem; cursor: pointer;
+}
+.pill.active { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 600; }
+.tag {
+  display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-right: 6px;
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Abed Refaiy — Live Demos</div>
+      <span class="badge">Static • Fast • Zero Hosting Cost</span>
+    </div>
+    <h1>Interactive Web &amp; AI Workflow Demos</h1>
+    <p class="sub">Lightweight, mobile-ready prototypes built for creators, podcasts, and consulting teams. Click any demo below to test it live.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="badge" style="margin-bottom:10px;">For AI Creators</span>
+        <h2>AI Tools Directory &amp; Prompt Hub</h2>
+        <p>Searchable companion resource hub for YouTube channels. Filter tools by category and copy curated prompts in one click.</p>
+        <a class="btn" href="./ai-tools-hub.html">Open Live Demo &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="badge" style="margin-bottom:10px;">For Podcasts</span>
+        <h2>Searchable Show Notes &amp; Transcript Hub</h2>
+        <p>Fast episode archive with instant keyword search across timestamped transcripts and structured clinical or topic takeaways.</p>
+        <a class="btn" href="./podcast-hub.html">Open Live Demo &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="badge" style="margin-bottom:10px;">For Agencies &amp; SaaS</span>
+        <h2>AI Workflow &amp; Client Intake Builder</h2>
+        <p>Interactive 3-step project scope estimator that turns client requirements into a structured automation brief.</p>
+        <a class="btn" href="./workflow-intake.html">Open Live Demo &rarr;</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

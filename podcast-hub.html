@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Searchable Podcast Show Notes &amp; Transcript Hub — Live Demo</title>
+  <style>
+    
+:root {
+  --bg: #0b0f17;
+  --surface: #131a26;
+  --surface-2: #1a2333;
+  --border: #263248;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.brand { font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: -0.01em; }
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 4px 10px;
+  border-radius: 999px; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.28);
+}
+h1 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 1rem; max-width: 680px; margin-bottom: 26px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 9px;
+  background: var(--accent); color: #06121f; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; text-decoration: none; }
+.btn-ghost {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+}
+input, select, textarea {
+  width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 0.95rem; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.pill {
+  padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 0.85rem; cursor: pointer;
+}
+.pill.active { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 600; }
+.tag {
+  display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-right: 6px;
+}
+
+    .ep-item { cursor: pointer; }
+    .ts { color: var(--accent); font-family: ui-monospace, monospace; font-size: 0.85rem; margin-right: 8px; }
+    .line { padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; background: var(--surface-2); }
+    mark { background: rgba(56,189,248,0.3); color: var(--text); padding: 0 3px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./index.html">&larr; All Demos</a>
+      <span class="badge">Podcast Archive &amp; Show Notes Demo</span>
+    </div>
+    <h1>Searchable Podcast Show Notes &amp; Transcripts</h1>
+    <p class="sub">Automated post-production hub: select an episode, review structured takeaways, or search the timestamped transcript in real time.</p>
+
+    <div class="pills" id="epPills"></div>
+    <input id="q" type="search" placeholder="Search inside transcript &amp; notes (e.g. workflow, latency, diagnostic)..." style="margin-bottom:20px;" />
+
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <div class="card" id="epDetail"></div>
+    </div>
+  </div>
+
+  <script>
+    const EPISODES = [
+      {
+        id: "ep154",
+        title: "Ep. 154 — Automating Clinical &amp; Technical Show Notes",
+        date: "Dec 2026 • 42 min",
+        takeaways: [
+          "Automated Whisper transcription cuts manual editing time by over 80%.",
+          "Structured timestamped summaries improve listener retention and SEO discoverability.",
+          "Static searchable archives load in under 100ms with zero database maintenance."
+        ],
+        transcript: [
+          { ts: "00:01:12", speaker: "Host", text: "Welcome back! Today we are breaking down how to turn a 45-minute audio file into clean show notes." },
+          { ts: "00:08:45", speaker: "Guest", text: "The biggest bottleneck for podcasters is formatting timestamps and diagnostic takeaways consistently." },
+          { ts: "00:19:30", speaker: "Host", text: "With fast inference, latency drops to a few seconds per episode, so notes are ready before publishing." },
+          { ts: "00:31:10", speaker: "Guest", text: "And hosting the searchable archive on static pages keeps everything fast on mobile." }
+        ]
+      },
+      {
+        id: "ep153",
+        title: "Ep. 153 — Building Zero-Friction Listener Hubs",
+        date: "Nov 2026 • 36 min",
+        takeaways: [
+          "Replacing generic link shorteners with a dedicated episode hub keeps listeners on your brand.",
+          "Instant keyword search lets returning listeners jump straight to the exact minute a topic was discussed."
+        ],
+        transcript: [
+          { ts: "00:02:05", speaker: "Host", text: "When listeners click a link in their podcast app, they want the exact reference or study immediately." },
+          { ts: "00:14:22", speaker: "Guest", text: "A clean workflow automatically extracts every cited paper and attaches it right below the summary." }
+        ]
+      }
+    ];
+
+    let activeEp = 0;
+
+    function renderPills() {
+      document.getElementById("epPills").innerHTML = EPISODES.map((e, idx) =>
+        `<button class="pill ${idx === activeEp ? 'active' : ''}" onclick="selectEp(${idx})">${e.id.toUpperCase()}</button>`
+      ).join("");
+    }
+
+    function selectEp(idx) { activeEp = idx; renderPills(); renderDetail(); }
+
+    function highlight(text, q) {
+      if (!q) return text;
+      const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return text.replace(new RegExp(`(${esc})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function renderDetail() {
+      const ep = EPISODES[activeEp];
+      const q = document.getElementById("q").value.trim();
+      const lines = ep.transcript.filter(l => !q || (l.text + l.speaker).toLowerCase().includes(q.toLowerCase()));
+      document.getElementById("epDetail").innerHTML = `
+        <span class="tag">${ep.date}</span>
+        <h2 style="margin-top:8px;">${ep.title}</h2>
+        <h3 style="font-size:0.95rem; color:var(--accent); margin:16px 0 8px;">Key Takeaways</h3>
+        <ul style="padding-left:18px; color:var(--muted); margin-bottom:20px;">
+          ${ep.takeaways.map(t => `<li style="margin-bottom:4px;">${highlight(t, q)}</li>`).join("")}
+        </ul>
+        <h3 style="font-size:0.95rem; color:var(--accent); margin-bottom:10px;">Timestamped Transcript</h3>
+        ${lines.length ? lines.map(l => `
+          <div class="line">
+            <span class="ts">[${l.ts}]</span>
+            <strong>${l.speaker}:</strong>
+            <span style="color:var(--muted);">${highlight(l.text, q)}</span>
+          </div>
+        `).join("") : '<p style="color:var(--muted);">No matching transcript lines.</p>'}
+      `;
+    }
+
+    document.getElementById("q").addEventListener("input", renderDetail);
+    renderPills();
+    renderDetail();
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Workflow &amp; Client Intake Prototype — Live Demo</title>
+  <style>
+    
+:root {
+  --bg: #0b0f17;
+  --surface: #131a26;
+  --surface-2: #1a2333;
+  --border: #263248;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.brand { font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: -0.01em; }
+.badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 4px 10px;
+  border-radius: 999px; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.28);
+}
+h1 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 1rem; max-width: 680px; margin-bottom: 26px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 9px;
+  background: var(--accent); color: #06121f; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+}
+.btn:hover { opacity: 0.92; text-decoration: none; }
+.btn-ghost {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+}
+input, select, textarea {
+  width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 0.95rem; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.pill {
+  padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 0.85rem; cursor: pointer;
+}
+.pill.active { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 600; }
+.tag {
+  display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-right: 6px;
+}
+
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+    pre {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; white-space: pre-wrap; font-size: 0.88rem; color: var(--text); margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./index.html">&larr; All Demos</a>
+      <span class="badge">AI Workflow &amp; Intake Prototype</span>
+    </div>
+    <h1>AI Workflow &amp; Project Scope Builder</h1>
+    <p class="sub">Interactive client-intake prototype: select your workflow requirements to generate an instant architecture &amp; delivery brief.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Configure Workflow</h2>
+        <label for="wtype">Primary Deliverable</label>
+        <select id="wtype" onchange="updateBrief()">
+          <option value="Landing Page &amp; Lead Capture (GitHub Pages)">Landing Page &amp; Lead Capture (GitHub Pages)</option>
+          <option value="AI Audio-to-Notes Pipeline (Groq Whisper)">AI Audio-to-Notes Pipeline (Groq Whisper)</option>
+          <option value="Custom AI Prompt / Tool Hub">Custom AI Prompt / Tool Hub</option>
+          <option value="Automated Outreach &amp; CRM Sync">Automated Outreach &amp; CRM Sync</option>
+        </select>
+
+        <label for="speed">Turnaround Priority</label>
+        <select id="speed" onchange="updateBrief()">
+          <option value="48-Hour Rapid Prototype">48-Hour Rapid Prototype</option>
+          <option value="5-Day Production Build">5-Day Production Build</option>
+        </select>
+
+        <label for="pay">Preferred Settlement</label>
+        <select id="pay" onchange="updateBrief()">
+          <option value="USDT (TRC20 / ERC20)">USDT (TRC20 / ERC20)</option>
+          <option value="Milestone / Per-Deliverable">Milestone / Per-Deliverable</option>
+        </select>
+
+        <label for="notes">Custom Notes (Optional)</label>
+        <textarea id="notes" rows="3" placeholder="e.g. Needs bilingual Arabic/English support..." oninput="updateBrief()"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>2. Generated Execution Brief</h2>
+        <p>Ready to copy and send to start immediately.</p>
+        <pre id="out"></pre>
+        <button class="btn" style="margin-top:14px;" onclick="copyBrief(this)">Copy Execution Brief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateBrief() {
+      const w = document.getElementById("wtype").value;
+      const s = document.getElementById("speed").value;
+      const p = document.getElementById("pay").value;
+      const n = document.getElementById("notes").value.trim() || "None specified";
+      document.getElementById("out").textContent =
+`PROJECT EXECUTION BRIEF
+-----------------------
+Deliverable : ${w}
+Timeline    : ${s}
+Stack       : Static HTML/JS + GitHub Pages + Groq API
+Settlement  : ${p}
+Notes       : ${n}
+
+Next Step: Confirm scope to receive live preview link.`;
+    }
+    function copyBrief(btn) {
+      navigator.clipboard.writeText(document.getElementById("out").textContent);
+      const orig = btn.textContent;
+      btn.textContent = "Copied Brief!";
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+    updateBrief();
+  </script>
+</body>
+</html>

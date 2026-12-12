@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero Capital — Project Checkout & Client Feedback</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent2: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    p.sub { color: var(--muted); margin-top: 0; margin-bottom: 24px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin-top: 0; font-size: 1.15rem; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn.secondary { background: var(--accent2); color: #eff6ff; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .note { font-size: 0.85rem; color: var(--muted); }
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">Async • Remote • Zero-Friction Delivery</span>
+    <h1>Project Payment &amp; Client Feedback</h1>
+    <p class="sub">Complete payment via card or USDT, then share your quick feedback so we can finalize or iterate on your deliverable.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Option 1: Card / Instant Download</h2>
+        <p class="note">Pay securely by card via Getly Store (promo code <strong>ZEROCAP20</strong> for 20% off guides &amp; packs).</p>
+        <a class="btn" href="https://www.getly.store/store/zero-capital-mxcr84x9?sref=zero-capital-mxcr84x9" target="_blank" rel="noopener">Open Getly Checkout</a>
+      </div>
+
+      <div class="card">
+        <h2>Option 2: USDT (Crypto) Settlement</h2>
+        <p class="note">For custom agency sprints, SEO audits, or listing packs settled in USDT (TRC20 / BEP20), request the exact invoice wallet address by email and reply with your TXID.</p>
+        <a class="btn secondary" href="mailto:abedrefaiy5@gmail.com?subject=USDT%20Invoice%20%26%20Wallet%20Address%20Request">Request USDT Address</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Client Feedback &amp; Revision Check</h2>
+      <p class="note">Takes 30 seconds. Submitting opens your email client with the structured feedback ready to send.</p>
+      <form id="fbForm">
+        <label for="cname">Name or Store / Agency</label>
+        <input id="cname" type="text" required placeholder="e.g., ChristyDesignGifts" />
+
+        <label for="cservice">Deliverable Received</label>
+        <select id="cservice">
+          <option>Etsy / Shopify Listing Copy</option>
+          <option>Local SEO / Landing Page Audit</option>
+          <option>Podcast Transcript &amp; Show Notes</option>
+          <option>AI Workflow / Front-End Prototype</option>
+        </select>
+
+        <label for="crating">Satisfaction (1–5)</label>
+        <select id="crating">
+          <option value="5/5">5/5 — Ready to publish</option>
+          <option value="4/5">4/5 — Great, minor tweak</option>
+          <option value="3/5">3/5 — Needs revision</option>
+        </select>
+
+        <label for="cnotes">Feedback / Revision Notes (optional)</label>
+        <textarea id="cnotes" rows="3" placeholder="Any edits or testimonial quote we can feature?"></textarea>
+
+        <button class="btn" type="submit">Send Feedback</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("fbForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("cname").value.trim();
+      var service = document.getElementById("cservice").value;
+      var rating = document.getElementById("crating").value;
+      var notes = document.getElementById("cnotes").value.trim();
+      var subject = encodeURIComponent("Client Feedback (" + rating + ") - " + name);
+      var body = encodeURIComponent(
+        "Client: " + name + "\n" +
+        "Deliverable: " + service + "\n" +
+        "Rating: " + rating + "\n\n" +
+        "Notes:\n" + (notes || "Everything looks great!")
+      );
+      window.location.href = "mailto:abedrefaiy5@gmail.com?subject=" + subject + "&body=" + body;
+    });
+  </script>
+</body>
+</html>

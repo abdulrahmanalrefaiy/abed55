@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIGGER v2 — إدارة مخزون البار والوصفات والذكاء الاصطناعي</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel2: #161f32;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent2: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.45rem; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .btn {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn.secondary { background: var(--accent2); color: #eff6ff; }
+    .btn.warn { background: var(--warn); color: #451a03; }
+    .btn.sm { padding: 5px 10px; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); font-weight: 600; }
+    .low { color: var(--danger); font-weight: 700; }
+    .ok { color: var(--accent); font-weight: 700; }
+    .hidden { display: none; }
+    .status-bar { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; }
+    pre {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>JIGGER v2 — جيكر</h1>
+        <p>إدارة مخزون البار، الهدر، المبيعات اليومية، وتحليلات Groq المجانية</p>
+      </div>
+      <div>
+        <span id="connBadge" class="badge">متصل بـ Supabase (وضع التجربة المحلية متاح)</span>
+      </div>
+    </header>
+
+    <div class="status-bar" id="authBar">
+      لتخزين بياناتك على السحابة في Supabase، سجّل الدخول بالبريد أو جرّب التطبيق مباشرة محلياً الآن.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('inventory', this)">المخزون والجرد</button>
+      <button class="tab-btn" onclick="showTab('waste', this)">سجل الهدر</button>
+      <button class="tab-btn" onclick="showTab('sales', this)">المبيعات اليومية</button>
+      <button class="tab-btn" onclick="showTab('ai', this)">مساعد Groq الذكي</button>
+      <button class="tab-btn" onclick="showTab('billing', this)">الاشتراك والدفع</button>
+      <button class="tab-btn" onclick="showTab('account', this)">الحساب وSupabase</button>
+    </div>
+
+    <!-- INVENTORY -->
+    <section id="tab-inventory" class="tab-panel">
+      <div class="card">
+        <h2>إضافة صنف للمخزون</h2>
+        <div class="grid">
+          <div><label>اسم الصنف</label><input id="itemName" placeholder="مثال: Espresso Beans" /></div>
+          <div><label>الكمية الحالية</label><input id="itemStock" type="number" step="0.1" value="5" /></div>
+          <div><label>حد الأمان (Par Level)</label><input id="itemPar" type="number" step="0.1" value="8" /></div>
+          <div>
+            <label>الوحدة</label>
+            <select id="itemUnit">
+              <option value="pcs">pcs</option><option value="kg">kg</option><option value="L">L</option>
+              <option value="bottle">bottle</option><option value="pack">pack</option><option value="box">box</option>
+            </select>
+          </div>
+          <div><label>التكلفة ($)</label><input id="itemCost" type="number" step="0.1" value="12" /></div>
+        </div>
+        <button class="btn" onclick="addItem()">إضافة الصنف</button>
+      </div>
+      <div class="card">
+        <h2>قائمة المخزون الحالية</h2>
+        <table>
+          <thead><tr><th>الصنف</th><th>المتاح</th><th>حد الأمان</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- WASTE -->
+    <section id="tab-waste" class="tab-panel hidden">
+      <div class="card">
+        <h2>تسجيل هدر جديد</h2>
+        <div class="grid">
+          <div><label>الصنف</label><input id="wasteItem" placeholder="مثال: Fresh Milk" /></div>
+          <div><label>الكمية المهدرة</label><input id="wasteQty" type="number" step="0.1" value="1" /></div>
+          <div>
+            <label>السبب</label>
+            <select id="wasteReason">
+              <option value="expired">منتهي الصلاحية</option>
+              <option value="spoiled">تلف</option>
+              <option value="breakage">كسر</option>
+              <option value="prep_error">خطأ تحضير</option>
+              <option value="overpour">سكب زائد</option>
+            </select>
+          </div>
+          <div><label>التكلفة التقديرية ($)</label><input id="wasteCost" type="number" step="0.1" value="3.5" /></div>
+        </div>
+        <button class="btn warn" onclick="addWaste()">حفظ الهدر</button>
+      </div>
+      <div class="card">
+        <h2>سجل الهدر</h2>
+        <table>
+          <thead><tr><th>الصنف</th><th>الكمية</th><th>السبب</th><th>التكلفة</th></tr></thead>
+          <tbody id="wasteBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section id="tab-sales" class="tab-panel hidden">
+      <div class="card">
+        <h2>إدخال المبيعات اليومية</h2>
+        <div class="grid">
+          <div><label>Frappe</label><input id="sFrappe" type="number" value="18" /></div>
+          <div><label>Milk Shake</label><input id="sMilk" type="number" value="12" /></div>
+          <div><label>Smoothie</label><input id="sSmoothie" type="number" value="15" /></div>
+          <div><label>Fresh Juice</label><input id="sFresh" type="number" value="22" /></div>
+          <div><label>Hot Drinks</label><input id="sHot" type="number" value="34" /></div>
+        </div>
+        <button class="btn" onclick="saveSales()">حفظ مبيعات اليوم</button>
+        <p id="salesMsg" class="status-bar"></p>
+      </div>
+    </section>
+
+    <!-- GROQ AI -->
+    <section id="tab-ai" class="tab-panel hidden">
+      <div class="card">
+        <h2>تحليل المخزون والهدر عبر Groq (مجاني)</h2>
+        <label>مفتاح Groq API الخاص بك (يُحفظ محلياً في متصفحك فقط ولا يُرسل لأي طرف ثالث)</label>
+        <input id="groqKeyInput" type="password" placeholder="gsk_..." />
+        <button class="btn secondary" onclick="runGroqAnalysis()">تحليل المخزون والهدر الآن</button>
+        <pre id="aiOutput" style="margin-top:12px;">اضغط الزر لتحليل النواقص وتوصيات الشراء وتقليل الهدر.</pre>
+      </div>
+    </section>
+
+    <!-- BILLING -->
+    <section id="tab-billing" class="tab-panel hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>الدفع المحلي في لبنان (Whish / OMT)</h2>
+          <p>حوّل قيمة الاشتراك الشهري عبر Whish Money أو OMT، ثم أرسل رقم العملية بالبريد لتفعيل البار فوراً.</p>
+          <a class="btn" href="mailto:abedrefaiy5@gmail.com?subject=JIGGER%20Pro%20Activation%20(Whish/OMT)">إرسال إشعار تحويل Whish / OMT</a>
+        </div>
+        <div class="card">
+          <h2>الدفع العالمي (Getly Card / USDT)</h2>
+          <p>ادفع بالبطاقة عبر متجر Getly أو اطلب عنوان محفظة USDT (TRC20/BEP20) للتفعيل الفوري.</p>
+          <a class="btn secondary" href="https://abdulrahmanalrefaiy.github.io/abed55/feedback-and-pay.html" target="_blank" rel="noopener">فتح صفحة الدفع والتقييم</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT / SUPABASE -->
+    <section id="tab-account" class="tab-panel hidden">
+      <div class="card">
+        <h2>ربط الحساب بـ Supabase</h2>
+        <div class="grid">
+          <div><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="bar@example.com" /></div>
+          <div><label>كلمة المرور</label><input id="authPass" type="password" placeholder="••••••••" /></div>
+        </div>
+        <button class="btn" onclick="signInSupabase()">تسجيل الدخول</button>
+        <button class="btn secondary" onclick="signUpSupabase()">إنشاء حساب بار جديد</button>
+        <p id="authResult" class="status-bar"></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://gwhwevsjfrqewvoeaquz.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_7j9qE_gBJ7QmpTEw5bIJXg_NmuLvmur";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let state = JSON.parse(localStorage.getItem("jigger_v2_state") || "null") || {
+      items: [
+        { name: "Espresso Beans", in_stock: 4, par_level: 8, unit: "kg", cost_per_unit: 18 },
+        { name: "Fresh Whole Milk", in_stock: 14, par_level: 10, unit: "L", cost_per_unit: 2.2 },
+        { name: "Vanilla Syrup", in_stock: 2, par_level: 4, unit: "bottle", cost_per_unit: 9 }
+      ],
+      waste: [
+        { item_name: "Fresh Whole Milk", qty: 1.5, reason: "expired", cost: 3.3 }
+      ],
+      sales: { frappe: 18, milk_shake: 12, smoothie: 15, fresh: 22, hot_drinks: 34 }
+    };
+
+    function saveState() {
+      localStorage.setItem("jigger_v2_state", JSON.stringify(state));
+      renderAll();
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      btn.classList.add("active");
+    }
+
+    function renderAll() {
+      const ib = document.getElementById("itemsBody");
+      ib.innerHTML = state.items.map((it, idx) => {
+        const isLow = Number(it.in_stock) < Number(it.par_level);
+        return `<tr>
+          <td>${it.name}</td>
+          <td>${it.in_stock} ${it.unit}</td>
+          <td>${it.par_level} ${it.unit}</td>
+          <td class="${isLow ? 'low' : 'ok'}">${isLow ? 'نقص - اطلب الآن' : 'ممتاز'}</td>
+          <td><button class="btn sm secondary" onclick="adjustItem(${idx}, 1)">+1</button>
+              <button class="btn sm warn" onclick="adjustItem(${idx}, -1)">-1</button></td>
+        </tr>`;
+      }).join("");
+
+      const wb = document.getElementById("wasteBody");
+      wb.innerHTML = state.waste.map(w => `<tr>
+        <td>${w.item_name}</td><td>${w.qty}</td><td>${w.reason}</td><td>$${Number(w.cost).toFixed(2)}</td>
+      </tr>`).join("");
+    }
+
+    function addItem() {
+      const name = document.getElementById("itemName").value.trim();
+      if (!name) return;
+      state.items.push({
+        name,
+        in_stock: Number(document.getElementById("itemStock").value || 0),
+        par_level: Number(document.getElementById("itemPar").value || 0),
+        unit: document.getElementById("itemUnit").value,
+        cost_per_unit: Number(document.getElementById("itemCost").value || 0)
+      });
+      document.getElementById("itemName").value = "";
+      saveState();
+    }
+
+    function adjustItem(idx, delta) {
+      state.items[idx].in_stock = Math.max(0, Number(state.items[idx].in_stock) + delta);
+      saveState();
+    }
+
+    function addWaste() {
+      const item_name = document.getElementById("wasteItem").value.trim();
+      if (!item_name) return;
+      state.waste.unshift({
+        item_name,
+        qty: Number(document.getElementById("wasteQty").value || 0),
+        reason: document.getElementById("wasteReason").value,
+        cost: Number(document.getElementById("wasteCost").value || 0)
+      });
+      document.getElementById("wasteItem").value = "";
+      saveState();
+    }
+
+    function saveSales() {
+      state.sales = {
+        frappe: Number(document.getElementById("sFrappe").value || 0),
+        milk_shake: Number(document.getElementById("sMilk").value || 0),
+        smoothie: Number(document.getElementById("sSmoothie").value || 0),
+        fresh: Number(document.getElementById("sFresh").value || 0),
+        hot_drinks: Number(document.getElementById("sHot").value || 0)
+      };
+      saveState();
+      document.getElementById("salesMsg").textContent = "تم حفظ المبيعات اليومية محلياً بنجاح.";
+    }
+
+    async function runGroqAnalysis() {
+      const key = document.getElementById("groqKeyInput").value.trim() || localStorage.getItem("jigger_groq_key") || "";
+      if (!key) {
+        document.getElementById("aiOutput").textContent = "أدخل مفتاح Groq API أولاً لتشغيل التحليل الذكي.";
+        return;
+      }
+      localStorage.setItem("jigger_groq_key", key);
+      document.getElementById("aiOutput").textContent = "جاري التحليل عبر Groq...";
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-120b",
+            temperature: 0.2,
+            messages: [{
+              role: "user",
+              content: "أنت مستشار إدارة بار ذكي. حلل هذه البيانات باللغة العربية في نقاط قصيرة (الأصناف الواجب طلبها، الهدر، وتوصية سريعة لليوم):\n" + JSON.stringify(state)
+            }]
+          })
+        });
+        const data = await res.json();
+        document.getElementById("aiOutput").textContent = data.choices?.[0]?.message?.content || JSON.stringify(data);
+      } catch (err) {
+        document.getElementById("aiOutput").textContent = "تعذر الاتصال بـ Groq: " + err.message;
+      }
+    }
+
+    async function signInSupabase() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      document.getElementById("authResult").textContent = error ? error.message : "تم تسجيل الدخول: " + data.user.email;
+    }
+
+    async function signUpSupabase() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      const { data, error } = await sb.auth.signUp({ email, password });
+      document.getElementById("authResult").textContent = error ? error.message : "تم إنشاء الحساب، تحقق من بريدك لتأكيد التسجيل.";
+    }
+
+    document.getElementById("groqKeyInput").value = localStorage.getItem("jigger_groq_key") || "";
+    renderAll();
+  </script>
+</body>
+</html>
